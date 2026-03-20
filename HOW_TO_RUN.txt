@@ -1,0 +1,66 @@
+============================================
+  AI CAREER GPS — HOW TO RUN
+============================================
+
+REQUIREMENTS: Python 3.11+ and VS Code only.
+No Node.js needed. No React. Nothing else.
+
+--------------------------------------------
+STEP 1 — ADD YOUR GROQ API KEY
+--------------------------------------------
+1. Go to console.groq.com → sign up free → create API key
+2. Open the "backend" folder
+3. Rename ".env.example" to ".env"
+4. Open .env and replace:
+      GROQ_API_KEY=gsk_paste_your_key_here
+   with your real key
+
+--------------------------------------------
+STEP 2 — INSTALL BACKEND
+--------------------------------------------
+Open VS Code → open this folder → press Ctrl+` for terminal
+
+Run these ONE BY ONE:
+
+   cd backend
+   python -m venv venv
+   venv\Scripts\activate
+   pip install -r requirements.txt
+
+Wait for everything to install (~3 minutes first time)
+The SBERT model also downloads automatically (~80MB)
+
+--------------------------------------------
+STEP 3 — RUN BACKEND
+--------------------------------------------
+   uvicorn main:app --reload --port 8000
+
+You should see:
+   INFO: Uvicorn running on http://127.0.0.1:8000
+
+KEEP THIS TERMINAL OPEN. Do not close it.
+
+--------------------------------------------
+STEP 4 — OPEN THE UI
+--------------------------------------------
+Open your file explorer → go to "frontend" folder
+Double-click "index.html"
+It opens in your browser — that's the full UI!
+
+--------------------------------------------
+STEP 5 — USE IT
+--------------------------------------------
+1. Enter your name and target role
+2. Upload a PDF resume
+3. Paste a job description
+4. Click "Generate Learning Roadmap"
+5. Wait ~20 seconds
+6. Explore Dashboard, Results, and Roadmap tabs!
+
+--------------------------------------------
+ERRORS?
+--------------------------------------------
+"ModuleNotFoundError"  → run pip install -r requirements.txt again
+"GROQ_API_KEY"         → check your .env file
+"Cannot connect"       → backend must be running (Step 3)
+"venv\Scripts\activate fails" → run: Set-ExecutionPolicy RemoteSigned

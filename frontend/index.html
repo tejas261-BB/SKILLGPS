@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Career GPS — AI Onboarding Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --purple:#6C47FF;--purple-light:#EEE9FF;--purple-dark:#4B2FD4;
+  --green:#22C55E;--green-light:#DCFCE7;
+  --orange:#F59E0B;--orange-light:#FEF3C7;
+  --red:#EF4444;--red-light:#FEE2E2;
+  --gray-50:#F8FAFC;--gray-100:#F1F5F9;--gray-200:#E2E8F0;
+  --gray-400:#94A3B8;--gray-600:#475569;--gray-800:#1E293B;--gray-900:#0F172A;
+  --sidebar-w:220px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--gray-50);color:var(--gray-800);display:flex;min-height:100vh;overflow-x:hidden}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:#fff;border-right:1px solid var(--gray-200);display:flex;flex-direction:column;padding:20px 0;position:fixed;top:0;left:0;height:100vh;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;padding:0 20px 24px;border-bottom:1px solid var(--gray-100)}
+.logo-icon{width:36px;height:36px;background:var(--purple);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+.logo-text{font-family:'Sora',sans-serif;font-weight:700;font-size:15px;color:var(--gray-900)}
+.logo-sub{font-size:10px;color:var(--purple);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.nav-section{padding:16px 12px 4px;font-size:10px;font-weight:600;color:var(--gray-400);letter-spacing:.08em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;margin:1px 8px;border-radius:8px;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--gray-600);transition:all .15s;text-decoration:none}
+.nav-item:hover{background:var(--gray-100);color:var(--gray-900)}
+.nav-item.active{background:var(--purple-light);color:var(--purple);font-weight:600}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+.sidebar-bottom{margin-top:auto;padding:16px 12px;border-top:1px solid var(--gray-100)}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* TOPBAR */
+.topbar{background:#fff;border-bottom:1px solid var(--gray-200);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Sora',sans-serif;font-weight:700;font-size:16px;color:var(--gray-900)}
+.user-info{display:flex;align-items:center;gap:12px}
+.user-name{text-align:right;font-size:13px;font-weight:600;color:var(--gray-800)}
+.user-role{font-size:11px;color:var(--purple);font-weight:600}
+.avatar{width:36px;height:36px;background:var(--purple);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px}
+
+/* CONTENT */
+.content{padding:28px 32px;flex:1}
+
+/* UPLOAD SECTION */
+#upload-section{display:block}
+#dashboard-section{display:none}
+
+.upload-hero{text-align:center;padding:60px 20px 40px}
+.upload-hero h1{font-family:'Sora',sans-serif;font-size:32px;font-weight:800;color:var(--gray-900);margin-bottom:8px}
+.upload-hero h1 span{color:var(--purple)}
+.upload-hero p{color:var(--gray-400);font-size:15px;margin-bottom:40px}
+.upload-card{background:#fff;border-radius:20px;padding:36px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 24px rgba(108,71,255,.04);max-width:680px;margin:0 auto}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:12px;font-weight:600;color:var(--gray-600);letter-spacing:.04em;text-transform:uppercase}
+.form-group input,.form-group textarea{padding:10px 14px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--gray-800);outline:none;transition:border .15s;background:#fff}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--purple)}
+.form-group textarea{resize:vertical;min-height:120px}
+.file-drop{border:2px dashed var(--gray-200);border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--gray-50)}
+.file-drop:hover{border-color:var(--purple);background:var(--purple-light)}
+.file-drop.has-file{border-color:var(--green);background:var(--green-light)}
+.file-drop-text{font-size:13px;color:var(--gray-400);margin-top:6px}
+.file-name{font-size:13px;color:var(--green);font-weight:600;margin-top:4px}
+.btn-primary{width:100%;padding:14px;background:var(--purple);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:600;font-family:'Sora',sans-serif;cursor:pointer;margin-top:20px;transition:all .2s;letter-spacing:.02em}
+.btn-primary:hover{background:var(--purple-dark);transform:translateY(-1px)}
+.btn-primary:disabled{background:var(--gray-400);cursor:not-allowed;transform:none}
+
+/* LOADING */
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,.9);z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+.loading-overlay.show{display:flex}
+.spinner{width:48px;height:48px;border:4px solid var(--gray-200);border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-family:'Sora',sans-serif;font-weight:600;color:var(--gray-800);font-size:16px}
+.loading-sub{font-size:13px;color:var(--gray-400)}
+
+/* DASHBOARD */
+.report-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;gap:20px}
+.report-left{flex:1}
+.report-tag{font-size:11px;font-weight:700;color:var(--purple);letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.report-title{font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:var(--gray-900)}
+.report-title span{color:var(--purple)}
+.report-badges{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:#fff;border:1.5px solid var(--gray-200);border-radius:20px;font-size:12px;font-weight:500;color:var(--gray-600)}
+.badge.level{border-color:var(--orange);color:var(--orange);background:var(--orange-light)}
+
+/* MATCH CIRCLE */
+.match-card{background:#fff;border-radius:16px;padding:24px 28px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;align-items:center;gap:24px;min-width:280px}
+.circle-wrap{position:relative;width:100px;height:100px}
+.circle-wrap svg{transform:rotate(-90deg)}
+.circle-bg{fill:none;stroke:var(--gray-100);stroke-width:8}
+.circle-fill{fill:none;stroke:var(--red);stroke-width:8;stroke-linecap:round;transition:stroke-dasharray 1s ease}
+.circle-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.circle-num{font-family:'Sora',sans-serif;font-size:22px;font-weight:800;color:var(--gray-900)}
+.circle-pct{font-size:12px;color:var(--gray-400)}
+.match-info label{font-size:10px;font-weight:700;color:var(--gray-400);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:4px}
+.match-info p{font-size:13px;color:var(--gray-600)}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:12px}
+.stat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.stat-icon.dark{background:var(--gray-800)}
+.stat-icon.green{background:var(--green)}
+.stat-icon.orange{background:var(--orange)}
+.stat-icon.red{background:var(--red)}
+.stat-num{font-family:'Sora',sans-serif;font-size:32px;font-weight:800;color:var(--gray-900)}
+.stat-label{font-size:11px;font-weight:700;color:var(--gray-400);letter-spacing:.06em;text-transform:uppercase;margin-top:-8px}
+.stat-sub{font-size:12px;font-weight:500}
+.stat-sub.green{color:var(--green)}
+.stat-sub.orange{color:var(--orange)}
+.stat-sub.red{color:var(--red)}
+.stat-sub.gray{color:var(--gray-400)}
+
+/* CHARTS ROW */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.chart-card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.chart-card h3{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:var(--gray-900);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.donut-wrap{display:flex;align-items:center;gap:24px}
+.donut-legend{display:flex;flex-direction:column;gap:10px}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray-600)}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.legend-val{font-weight:700;color:var(--gray-900);margin-left:auto;min-width:30px;text-align:right}
+
+/* PRIORITY FOCUS */
+.focus-card{background:#FFFBF0;border:1.5px solid #FDE68A;border-radius:16px;padding:20px 24px;margin-bottom:24px}
+.focus-card h3{font-size:15px;font-weight:700;color:var(--gray-900);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.focus-card p{font-size:13px;color:var(--gray-600);margin-bottom:10px}
+.focus-skills{font-size:13px;font-weight:600;color:#D97706}
+
+/* SKILL TABS */
+.skill-tabs{display:flex;gap:0;margin-bottom:20px;background:#fff;border-radius:12px;padding:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);width:fit-content}
+.skill-tab{padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;color:var(--gray-400);transition:all .15s;display:flex;align-items:center;gap:8px;border:none;background:none;font-family:'DM Sans',sans-serif}
+.skill-tab.active-red{background:var(--red-light);color:var(--red)}
+.skill-tab.active-orange{background:var(--orange-light);color:var(--orange)}
+.skill-tab.active-green{background:var(--green-light);color:var(--green)}
+.tab-count{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.skill-tab.active-red .tab-count{background:var(--red);color:#fff}
+.skill-tab.active-orange .tab-count{background:var(--orange);color:#fff}
+.skill-tab.active-green .tab-count{background:var(--green);color:#fff}
+.skill-tab:not(.active-red):not(.active-orange):not(.active-green) .tab-count{background:var(--gray-200);color:var(--gray-600)}
+
+/* SKILL CARDS GRID */
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.skill-card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06);border-top:3px solid var(--gray-200);transition:transform .2s,box-shadow .2s}
+.skill-card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.skill-card.missing{border-top-color:var(--red)}
+.skill-card.needs_work{border-top-color:var(--orange)}
+.skill-card.strong_match{border-top-color:var(--green)}
+.card-tags{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tag{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.tag.missing{background:var(--red-light);color:var(--red)}
+.tag.needs_work{background:var(--orange-light);color:var(--orange)}
+.tag.strong_match{background:var(--green-light);color:var(--green)}
+.tag.priority{background:var(--purple-light);color:var(--purple)}
+.tag.gray{background:var(--gray-100);color:var(--gray-600)}
+.card-score{margin-left:auto;font-family:'Sora',sans-serif;font-size:24px;font-weight:800}
+.card-score.missing{color:var(--red)}
+.card-score.needs_work{color:var(--orange)}
+.card-score.strong_match{color:var(--green)}
+.score-label{font-size:10px;color:var(--gray-400);font-weight:600;text-align:right;letter-spacing:.04em;text-transform:uppercase}
+.card-title{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:var(--gray-900);margin-bottom:8px}
+.card-bar{height:4px;background:var(--gray-100);border-radius:2px;overflow:hidden;margin-bottom:10px}
+.card-bar-fill{height:100%;border-radius:2px;transition:width 1s ease}
+.card-bar-fill.missing{background:var(--red)}
+.card-bar-fill.needs_work{background:var(--orange)}
+.card-bar-fill.strong_match{background:var(--green)}
+.card-reasoning{font-size:12px;color:var(--gray-400);line-height:1.5}
+
+/* ROADMAP */
+.roadmap-section{margin-top:8px}
+.roadmap-section h2{font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:var(--gray-900);margin-bottom:4px}
+.roadmap-section p{font-size:13px;color:var(--gray-400);margin-bottom:20px}
+.roadmap-list{display:flex;flex-direction:column;gap:12px}
+.road-card{background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;gap:16px;align-items:flex-start}
+.week-badge{width:48px;height:48px;border-radius:12px;background:var(--purple);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Sora',sans-serif;flex-shrink:0}
+.week-badge span:first-child{font-size:9px;font-weight:600;opacity:.8;text-transform:uppercase}
+.week-badge span:last-child{font-size:18px;font-weight:800;line-height:1}
+.road-body{flex:1}
+.road-title{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:var(--gray-900);margin-bottom:2px}
+.road-course{font-size:12px;color:var(--purple);font-weight:500;text-decoration:none;margin-bottom:8px;display:inline-block}
+.road-course:hover{text-decoration:underline}
+.road-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.road-meta-box{background:var(--gray-50);border-radius:8px;padding:8px 10px}
+.road-meta-label{font-size:10px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.road-meta-val{font-size:12px;color:var(--gray-700)}
+.road-reason{font-size:12px;color:var(--gray-400);margin-top:8px;padding-top:8px;border-top:1px solid var(--gray-100);font-style:italic}
+
+/* BOTTOM BAR */
+.bottom-bar{position:fixed;bottom:0;left:var(--sidebar-w);right:0;background:#fff;border-top:1px solid var(--gray-200);padding:10px 32px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--gray-400);z-index:50}
+.bottom-bar.hidden{display:none}
+.xp-info{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--purple)}
+.achievements{display:flex;gap:8px}
+.ach-badge{background:var(--orange-light);color:#92400E;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700}
+.ach-badge.done{background:var(--green-light);color:#065F46}
+
+/* ERROR */
+.error-box{background:#FEF2F2;border:1.5px solid #FECACA;border-radius:10px;padding:12px 16px;color:var(--red);font-size:13px;margin-bottom:16px;display:none}
+
+/* TABS NAV */
+.section-tabs{display:flex;gap:8px;margin-bottom:24px;border-bottom:2px solid var(--gray-100);padding-bottom:0}
+.section-tab{padding:10px 20px;font-size:13px;font-weight:600;color:var(--gray-400);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s}
+.section-tab.active{color:var(--purple);border-bottom-color:var(--purple)}
+.section-tab:hover{color:var(--gray-800)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .main{margin-left:0}
+  .bottom-bar{left:0}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .charts-row{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">&#9733;</div>
+    <div>
+      <div class="logo-text">Career GPS</div>
+      <div class="logo-sub">AI Onboarding</div>
+    </div>
+  </div>
+
+  <div class="nav-section">Main Menu</div>
+  <a class="nav-item active" id="nav-upload" onclick="showUpload()">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+    Upload Resume
+  </a>
+  <a class="nav-item" id="nav-dashboard" onclick="showDashboard()">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+    Dashboard
+  </a>
+  <a class="nav-item" id="nav-results" onclick="showTab('results')">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+    Results
+  </a>
+  <a class="nav-item" id="nav-skillmap" onclick="showTab('skillmap')">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+    Skill Map
+  </a>
+  <a class="nav-item" id="nav-roadmap" onclick="showTab('roadmap')">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+    Progress
+  </a>
+
+  <div class="sidebar-bottom">
+    <div class="nav-section" style="padding:0 4px 8px">Preferences</div>
+    <a class="nav-item" onclick="showUpload()">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Settings
+    </a>
+    <a class="nav-item">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Logout
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard Overview</div>
+    <div class="user-info">
+      <div>
+        <div class="user-name" id="user-display-name">Candidate</div>
+        <div class="user-role">AI Member</div>
+      </div>
+      <div class="avatar" id="user-avatar">C</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ===== UPLOAD SECTION ===== -->
+    <div id="upload-section">
+      <div class="upload-hero">
+        <h1>Find Your <span>Skill Gap</span></h1>
+        <p>Upload your resume and job description to get a personalized AI learning roadmap</p>
+      </div>
+      <div class="upload-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Candidate Name</label>
+            <input id="inp-name" type="text" placeholder="e.g. Alex Kumar"/>
+          </div>
+          <div class="form-group">
+            <label>Target Role *</label>
+            <input id="inp-role" type="text" placeholder="e.g. Backend Engineer"/>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label>Resume PDF *</label>
+          <div class="file-drop" id="file-drop" onclick="document.getElementById('inp-file').click()">
+            <svg width="32" height="32" fill="none" stroke="#94A3B8" viewBox="0 0 24 24" style="margin:0 auto 4px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            <div class="file-drop-text">Click to upload PDF resume</div>
+            <div class="file-name" id="file-name-display" style="display:none"></div>
+          </div>
+          <input id="inp-file" type="file" accept=".pdf" style="display:none" onchange="onFileSelect(this)"/>
+        </div>
+        <div class="form-group">
+          <label>Job Description *</label>
+          <textarea id="inp-jd" placeholder="Paste the full job description here..."></textarea>
+        </div>
+        <div class="error-box" id="error-box"></div>
+        <button class="btn-primary" id="analyze-btn" onclick="runAnalysis()">
+          Generate Learning Roadmap
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD SECTION ===== -->
+    <div id="dashboard-section">
+
+      <!-- Report header -->
+      <div class="report-header">
+        <div class="report-left">
+          <div class="report-tag">
+            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Career Intelligence Report
+          </div>
+          <div class="report-title">Targeting <span id="dash-role">Role</span></div>
+          <div class="report-badges">
+            <div class="badge">&#9635; General Standards</div>
+            <div class="badge level">&#127942; Level 2</div>
+          </div>
+        </div>
+        <div class="match-card">
+          <div class="circle-wrap">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle class="circle-bg" cx="50" cy="50" r="40"/>
+              <circle class="circle-fill" id="match-circle" cx="50" cy="50" r="40" stroke-dasharray="0 251"/>
+            </svg>
+            <div class="circle-text">
+              <div class="circle-num" id="match-num">0%</div>
+            </div>
+          </div>
+          <div class="match-info">
+            <label>Overall Match</label>
+            <p id="match-desc">Based on extracted requirements</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section tabs -->
+      <div class="section-tabs">
+        <div class="section-tab active" onclick="switchSection('overview',this)">Dashboard</div>
+        <div class="section-tab" onclick="switchSection('results',this)">Results</div>
+        <div class="section-tab" onclick="switchSection('roadmap-tab',this)">Learning Roadmap</div>
+      </div>
+
+      <!-- OVERVIEW TAB -->
+      <div class="tab-pane active" id="pane-overview">
+        <!-- Stats -->
+        <div class="stats-grid" id="stats-grid"></div>
+
+        <!-- Charts row -->
+        <div class="charts-row">
+          <div class="chart-card">
+            <h3>&#9685; Skill Distribution</h3>
+            <div class="donut-wrap">
+              <canvas id="donut-chart" width="140" height="140"></canvas>
+              <div class="donut-legend" id="donut-legend"></div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>&#8599; Projected Growth</h3>
+            <canvas id="line-chart" width="300" height="140"></canvas>
+          </div>
+        </div>
+
+        <!-- Priority focus -->
+        <div class="focus-card" id="focus-card" style="display:none">
+          <h3>&#9678; Priority Focus Areas</h3>
+          <p>To dramatically improve your odds for this role, prioritize mastering these concepts:</p>
+          <div class="focus-skills" id="focus-skills"></div>
+        </div>
+      </div>
+
+      <!-- RESULTS TAB -->
+      <div class="tab-pane" id="pane-results">
+        <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap" id="skill-tab-bar"></div>
+        <div class="skills-grid" id="skills-grid"></div>
+      </div>
+
+      <!-- ROADMAP TAB -->
+      <div class="tab-pane" id="pane-roadmap-tab">
+        <div class="roadmap-section">
+          <h2>Your Learning Roadmap</h2>
+          <p id="roadmap-overview"></p>
+          <div class="roadmap-list" id="roadmap-list"></div>
+        </div>
+      </div>
+
+    </div><!-- end dashboard -->
+  </div><!-- end content -->
+
+  <!-- BOTTOM BAR -->
+  <div class="bottom-bar hidden" id="bottom-bar">
+    <div class="xp-info">
+      &#9650; Level 2 &nbsp; 300 XP &#8594; 700 XP
+    </div>
+    <div class="achievements">
+      <div class="ach-badge done">&#9733; First Analysis</div>
+      <div class="ach-badge done">&#9733; 5 Skills Mapped</div>
+      <div class="ach-badge">&#9734; Interview Ready</div>
+    </div>
+  </div>
+</main>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text">Analyzing your profile...</div>
+  <div class="loading-sub">SBERT model + Groq AI are working — takes ~20 seconds</div>
+</div>
+
+<script>
+let currentData = null;
+let activeSkillTab = 'missing';
+
+function onFileSelect(input) {
+  const f = input.files[0];
+  if (!f) return;
+  const drop = document.getElementById('file-drop');
+  const nameEl = document.getElementById('file-name-display');
+  drop.classList.add('has-file');
+  nameEl.style.display = 'block';
+  nameEl.textContent = '✓ ' + f.name;
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-box');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function hideError() {
+  document.getElementById('error-box').style.display = 'none';
+}
+
+async function runAnalysis() {
+  hideError();
+  const name = document.getElementById('inp-name').value.trim() || 'Candidate';
+  const role = document.getElementById('inp-role').value.trim();
+  const jd   = document.getElementById('inp-jd').value.trim();
+  const file = document.getElementById('inp-file').files[0];
+
+  if (!role) { showError('Please enter the target role.'); return; }
+  if (!jd)   { showError('Please paste the job description.'); return; }
+  if (!file) { showError('Please upload a resume PDF.'); return; }
+
+  document.getElementById('analyze-btn').disabled = true;
+  document.getElementById('loading').classList.add('show');
+
+  const form = new FormData();
+  form.append('resume', file);
+  form.append('jd_text', jd);
+  form.append('role_name', role);
+  form.append('candidate_name', name);
+
+  try {
+    const res = await fetch('http://localhost:8000/analyze', { method:'POST', body:form });
+    if (!res.ok) throw new Error('Backend error: ' + res.status);
+    const data = await res.json();
+    currentData = data;
+    renderDashboard(data);
+    showDashboard();
+  } catch(e) {
+    showError('Could not connect to backend. Make sure uvicorn is running on port 8000.');
+  } finally {
+    document.getElementById('loading').classList.remove('show');
+    document.getElementById('analyze-btn').disabled = false;
+  }
+}
+
+function renderDashboard(d) {
+  // Update user info
+  document.getElementById('user-display-name').textContent = d.candidate_name;
+  document.getElementById('user-avatar').textContent = d.candidate_name.charAt(0).toUpperCase();
+  document.getElementById('dash-role').textContent = d.role;
+
+  // Match circle
+  const pct = d.overall_match;
+  const circ = 2 * Math.PI * 40;
+  const fill = (pct / 100) * circ;
+  document.getElementById('match-circle').setAttribute('stroke-dasharray', fill + ' ' + circ);
+  const col = pct >= 80 ? '#22C55E' : pct >= 60 ? '#F59E0B' : '#EF4444';
+  document.getElementById('match-circle').style.stroke = col;
+  document.getElementById('match-num').textContent = pct + '%';
+  document.getElementById('match-desc').textContent = 'Based on ' + d.total_skills + ' extracted requirements';
+
+  // Stats
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon dark">&#9776;</div>
+      <div class="stat-num">${d.total_skills}</div>
+      <div class="stat-label">Total Skills</div>
+      <div class="stat-sub gray">Extracted from JD</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">&#10003;</div>
+      <div class="stat-num">${d.strong_count}</div>
+      <div class="stat-label">Strong Match</div>
+      <div class="stat-sub green">Ready for interviews</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange">&#9889;</div>
+      <div class="stat-num">${d.needs_count}</div>
+      <div class="stat-label">Needs Work</div>
+      <div class="stat-sub orange">Review needed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon red">&#8595;</div>
+      <div class="stat-num">${d.missing_count}</div>
+      <div class="stat-label">Missing</div>
+      <div class="stat-sub red">Target practice</div>
+    </div>`;
+
+  // Donut chart
+  drawDonut(d.strong_count, d.needs_count, d.missing_count);
+  drawLine(d.overall_match, d.pathway.total_weeks || 8);
+
+  // Priority focus
+  if (d.pathway.priority_focus && d.pathway.priority_focus.length) {
+    document.getElementById('focus-card').style.display = 'block';
+    document.getElementById('focus-skills').textContent = d.pathway.priority_focus.join(' • ');
+  }
+
+  // Skill tabs
+  renderSkillTabs(d.gaps);
+
+  // Roadmap
+  document.getElementById('roadmap-overview').textContent = d.pathway.overview || '';
+  const rlist = document.getElementById('roadmap-list');
+  rlist.innerHTML = '';
+  (d.pathway.modules || []).forEach(m => {
+    rlist.innerHTML += `
+      <div class="road-card">
+        <div class="week-badge"><span>WK</span><span>${m.week}</span></div>
+        <div class="road-body">
+          <div class="road-title">${m.skill}</div>
+          <a class="road-course" href="${m.course_url}" target="_blank">${m.course_title} ↗</a>
+          <div class="road-meta">
+            <div class="road-meta-box"><div class="road-meta-label">Goal</div><div class="road-meta-val">${m.goal}</div></div>
+            <div class="road-meta-box"><div class="road-meta-label">Milestone</div><div class="road-meta-val">${m.milestone}</div></div>
+          </div>
+          <div class="road-reason">${m.reasoning || ''}</div>
+        </div>
+      </div>`;
+  });
+
+  document.getElementById('bottom-bar').classList.remove('hidden');
+}
+
+function renderSkillTabs(gaps) {
+  const missing = gaps.filter(g => g.category === 'missing');
+  const needs   = gaps.filter(g => g.category === 'needs_work');
+  const strong  = gaps.filter(g => g.category === 'strong_match');
+
+  document.getElementById('skill-tab-bar').innerHTML = `
+    <button class="skill-tab active-red" onclick="filterSkills('missing',this)">
+      <span style="color:var(--red)">&#9679;</span> Missing
+      <span class="tab-count">${missing.length}</span>
+    </button>
+    <button class="skill-tab active-orange" onclick="filterSkills('needs_work',this)">
+      <span style="color:var(--orange)">&#9679;</span> Needs Work
+      <span class="tab-count">${needs.length}</span>
+    </button>
+    <button class="skill-tab active-green" onclick="filterSkills('strong_match',this)">
+      <span style="color:var(--green)">&#9679;</span> Strong Matches
+      <span class="tab-count">${strong.length}</span>
+    </button>`;
+
+  activeSkillTab = 'missing';
+  renderSkillCards(gaps, 'missing');
+}
+
+function filterSkills(cat, btn) {
+  activeSkillTab = cat;
+  renderSkillCards(currentData.gaps, cat);
+  document.querySelectorAll('.skill-tab').forEach(b => {
+    b.classList.remove('active-red','active-orange','active-green');
+  });
+  if (cat === 'missing') btn.classList.add('active-red');
+  else if (cat === 'needs_work') btn.classList.add('active-orange');
+  else btn.classList.add('active-green');
+}
+
+function renderSkillCards(gaps, cat) {
+  const filtered = gaps.filter(g => g.category === cat);
+  const grid = document.getElementById('skills-grid');
+  grid.innerHTML = '';
+  if (!filtered.length) {
+    grid.innerHTML = '<p style="color:var(--gray-400);font-size:14px;padding:20px">No skills in this category.</p>';
+    return;
+  }
+  filtered.forEach(g => {
+    const catLabel = g.category === 'strong_match' ? 'Strong Match' : g.category === 'needs_work' ? 'Needs Work' : 'Missing';
+    const priTag = g.priority === 'high' ? '<span class="tag priority">&#9889; High Priority</span>' : g.priority === 'medium' ? '<span class="tag gray">Med Priority</span>' : '';
+    grid.innerHTML += `
+      <div class="skill-card ${g.category}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="card-tags">
+            <span class="tag ${g.category}">${catLabel}</span>
+            ${priTag}
+          </div>
+          <div style="text-align:right">
+            <div class="card-score ${g.category}">${g.match_score}%</div>
+            <div class="score-label">Match Score</div>
+          </div>
+        </div>
+        <div class="card-title">${g.skill}</div>
+        <div class="card-bar"><div class="card-bar-fill ${g.category}" style="width:${g.match_score}%"></div></div>
+        <div class="card-reasoning">${g.reasoning}</div>
+      </div>`;
+  });
+}
+
+function drawDonut(strong, needs, missing) {
+  const canvas = document.getElementById('donut-chart');
+  const ctx = canvas.getContext('2d');
+  const total = strong + needs + missing || 1;
+  const data = [
+    { val: strong, color: '#22C55E', label: 'Strong Match' },
+    { val: needs,  color: '#6C47FF', label: 'Needs Work' },
+    { val: missing,color: '#38BDF8', label: 'Missing' },
+  ];
+  ctx.clearRect(0, 0, 140, 140);
+  let start = -Math.PI / 2;
+  const cx = 70, cy = 70, r = 55, rIn = 35;
+  data.forEach(d => {
+    const angle = (d.val / total) * 2 * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, start + angle);
+    ctx.closePath();
+    ctx.fillStyle = d.color;
+    ctx.fill();
+    start += angle;
+  });
+  ctx.beginPath();
+  ctx.arc(cx, cy, rIn, 0, 2 * Math.PI);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+
+  const leg = document.getElementById('donut-legend');
+  leg.innerHTML = data.map(d => `
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${d.color}"></div>
+      <span>${d.label}</span>
+      <span class="legend-val">${d.val}</span>
+    </div>`).join('');
+}
+
+function drawLine(currentMatch, weeks) {
+  const canvas = document.getElementById('line-chart');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 300, 140);
+  const pts = [];
+  for (let w = 0; w <= weeks; w++) {
+    const progress = currentMatch + (100 - currentMatch) * (w / weeks) * 0.85;
+    pts.push({ x: 20 + (w / weeks) * 260, y: 120 - (progress / 100) * 100 });
+  }
+  ctx.strokeStyle = '#6C47FF';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  ctx.stroke();
+  pts.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3.5, 0, 2 * Math.PI);
+    ctx.fillStyle = '#6C47FF';
+    ctx.fill();
+  });
+  ctx.strokeStyle = '#E2E8F0';
+  ctx.lineWidth = 1;
+  [150, 225, 300].forEach(y => {
+    ctx.beginPath(); ctx.moveTo(20, y - 150 + 20); ctx.lineTo(280, y - 150 + 20); ctx.stroke();
+  });
+}
+
+function showUpload() {
+  document.getElementById('upload-section').style.display = 'block';
+  document.getElementById('dashboard-section').style.display = 'none';
+  document.getElementById('topbar-title').textContent = 'Upload Resume';
+  setActiveNav('nav-upload');
+}
+
+function showDashboard() {
+  if (!currentData) { alert('Please run an analysis first.'); return; }
+  document.getElementById('upload-section').style.display = 'none';
+  document.getElementById('dashboard-section').style.display = 'block';
+  document.getElementById('topbar-title').textContent = 'Dashboard Overview';
+  switchSection('overview', null);
+  setActiveNav('nav-dashboard');
+}
+
+function showTab(tab) {
+  if (!currentData) { alert('Please run an analysis first.'); return; }
+  showDashboard();
+  const map = { results: 1, skillmap: 1, roadmap: 2 };
+  const tabs = document.querySelectorAll('.section-tab');
+  const idx = tab === 'results' || tab === 'skillmap' ? 1 : 2;
+  tabs.forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  const paneId = tab === 'roadmap' ? 'pane-roadmap-tab' : 'pane-results';
+  document.getElementById(paneId).classList.add('active');
+}
+
+function switchSection(name, el) {
+  document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('pane-' + name).classList.add('active');
+}
+
+function setActiveNav(id) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+</script>
+</body>
+</html>
